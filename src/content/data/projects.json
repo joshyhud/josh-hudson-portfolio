@@ -202,8 +202,19 @@
     "image": "/img/naturalpaving.webp",
     "technologies": ["WordPress", "PHP", "SCSS", "JavaScript", "E-commerce"],
     "liveUrl": "https://www.naturalpavingstore.co.uk/",
-    "featured": true,
+    "featured": false,
     "createdAt": "2026-03-01",
     "category": "E-commerce & Web development"
+  },
+    {
+    "id": 20,
+    "title": "Essenta Partners",
+    "description": "Essenta Partners is a consultancy firm providing strategic business solutions. Their website was developed to highlight their services, showcase client success stories, and facilitate contact with potential clients.",
+    "image": "/img/essenta.webp",
+    "technologies": ["WordPress", "PHP", "SCSS", "JavaScript"],
+    "liveUrl": "https://essentapartners.com/",
+    "featured": true,
+    "createdAt": "2026-10-20",
+    "category": "Web development"
   }
 ]
