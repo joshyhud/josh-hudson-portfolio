@@ -25,7 +25,7 @@
     "image": "/img/frontlineaids.webp",
     "technologies": ["PHP", "WordPress", "SCSS", "Three.js", "Rebrand"],
     "liveUrl": "https://frontlineaids.org/",
-    "featured": true,
+    "featured": false,
     "createdAt": "2022-11-22",
     "category": "Web development"
   },
@@ -136,7 +136,7 @@
     "image": "/img/designisdiff.webp",
     "technologies": ["WordPress", "JavaScript", "SCSS", "Online Video"],
     "liveUrl": "https://wearetilt.com/design-is-the-difference/",
-    "featured": true,
+    "featured": false,
     "createdAt": "2024-03-15",
     "category": "Web development & Interactive"
   },
