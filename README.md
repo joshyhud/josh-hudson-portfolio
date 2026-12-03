@@ -57,6 +57,16 @@ All commands are run from the root of the project, from a terminal:
 
 Check out [our documentation](https://docs.astro.build) or jump into our [Discord server](https://astro.build/chat).
 
+## CO2 sidebar tests
+
+Run `npm run build`, then
+`npx playwright test tests/co2.spec.ts --project=chromium`.
+Playwright starts a local production preview automatically.
+The tests cover network loads, fully cached loads (zero transferred bytes),
+unavailable timing data, and click-outside dismissal. Cached loads can display
+`0.00 g` because the estimate measures transferred bytes, not the energy used to
+render the page.
+
 ## Credit
 
 This theme is based off of the lovely [Bear Blog](https://github.com/HermanMartinus/bearblog/).

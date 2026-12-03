@@ -17,8 +17,9 @@
     <strong>Estimated emissions</strong>
     <span id="result">Calculating emissions...</span>
     <p>
-      This estimate uses data transferred during your visit. Cached and
-      cross-origin resources may not be included, so it may be too low.
+      This estimate uses data transferred during your visit. Fully cached
+      resources add no transferred bytes. Cross-origin resources may not be
+      included, so it may be too low.
     </p>
 
     <strong>Hosting</strong>
@@ -42,12 +43,21 @@
 
 <script>
   import { co2 } from "@tgwf/co2";
-  import type { log } from "node:console";
 
   // Show the estimated emissions and Greencheck's hosting classification.
   const result = document.getElementById("result");
   const hosting = document.getElementById("hosting");
-  const block = document.querySelector(".co2");
+  const block = document.querySelector<HTMLDetailsElement>(".co2");
+
+  document.addEventListener("click", (event) => {
+    if (
+      block?.open &&
+      event.target instanceof Node &&
+      !block.contains(event.target)
+    ) {
+      block.open = false;
+    }
+  });
 
   // Check the production domain when developing locally.
   const hostname =
@@ -86,20 +96,26 @@
       );
     }
 
-    // Cached or cross-origin resources may report zero, so this can underestimate.
     const entries = [
       ...performance.getEntriesByType("navigation"),
       ...performance.getEntriesByType("resource"),
-    ];
-
-    const bytesSent = entries.reduce(
-      (total, entry) => total + (entry.transferSize || 0),
-      0,
+    ].filter(
+      (entry): entry is PerformanceResourceTiming => "transferSize" in entry,
     );
 
-    if (bytesSent === 0) {
+    // Cached responses have a body size even when no bytes were transferred.
+    const hasMeasurement = entries.some(
+      (entry) => entry.transferSize > 0 || entry.encodedBodySize > 0,
+    );
+
+    if (!hasMeasurement) {
       throw new Error("Page transfer size is unavailable");
     }
+
+    const bytesSent = entries.reduce(
+      (total, entry) => total + entry.transferSize,
+      0,
+    );
 
     // Estimate CO2e for the measured bytes, accounting for the hosting result.
     const grams = new co2().perByte(bytesSent, data.green);
