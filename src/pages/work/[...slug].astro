@@ -1,0 +1,186 @@
+---
+import { Image } from "astro:assets";
+import type { ImageMetadata } from "astro";
+import MainLayout from "../../layouts/MainLayout.astro";
+import SEO from "../../components/SEO.astro";
+import { SITE_TITLE } from "../../consts";
+import { getProjectSlug, projects, type Project } from "../../lib/projects";
+
+export function getStaticPaths() {
+  return projects
+    .filter((project) => project.casestudy)
+    .map((project) => ({
+      params: { slug: getProjectSlug(project) },
+      props: { project },
+    }));
+}
+
+interface Props {
+  project: Project;
+}
+
+const { project } = Astro.props;
+// Import public originals to generate responsive variants without source-folder copies.
+const images = import.meta.glob<ImageMetadata>(
+  "/public/**/*.{avif,gif,jpeg,jpg,png,webp}",
+  { import: "default" },
+);
+async function loadImage(path: string) {
+  const load = images[`/public${path}`];
+  if (!load) throw new Error(`Cannot import case-study image: ${path}`);
+  return load();
+}
+const heroImage = await loadImage(project.image);
+const screenshots = await Promise.all(
+  (project.screenshots ?? []).map(async (screenshot) => ({
+    ...screenshot,
+    source: await loadImage(screenshot.image),
+  })),
+);
+const title = `${project.title} Case Study | ${SITE_TITLE}`;
+const sections = [
+  { id: "problem", title: "The problem", content: project.theProblem },
+  { id: "solution", title: "The solution", content: project.theSolution },
+  { id: "challenges", title: "The challenges", content: project.theChallenges },
+  { id: "results", title: "The results", content: project.theResults },
+];
+---
+
+<MainLayout
+  title={title}
+  description={project.description}
+  image={project.image}
+>
+  <SEO
+    slot="head"
+    type="case-study"
+    title={`${project.title} case study`}
+    description={project.description}
+    image={project.image}
+  />
+  <article class="case-study container">
+    <header class="case-study__header">
+      <a href="/work/">Back to all projects</a>
+      <p class="case-study__eyebrow">Case study</p>
+      <h1>{project.title}</h1>
+      <p class="case-study__intro">{project.description}</p>
+    </header>
+
+    <figure class="case-study__image">
+      <Image
+        src={heroImage}
+        alt={project.imageAlt ?? `${project.title} website`}
+        width={Math.min(heroImage.width, 1200)}
+        widths={[400, 800, 1200, 1600]}
+        sizes="(min-width: 1200px) 1168px, calc(100vw - 4rem)"
+        format="webp"
+        loading="eager"
+        fetchpriority="high"
+      />
+    </figure>
+
+    <div class="case-study__layout">
+      <div>
+        {sections.map(
+          (section) =>
+            section.content && (
+              <section aria-labelledby={`case-study-${section.id}`}>
+                <h2 id={`case-study-${section.id}`}>{section.title}</h2>
+                {section.content.split(/\n\s*\n/).map((paragraph) => (
+                  <p>{paragraph}</p>
+                ))}
+              </section>
+            ),
+        )}
+      </div>
+
+      <aside class="case-study__details" aria-labelledby="project-details">
+        <h2 id="project-details">Project details</h2>
+        <dl>
+          {project.role && (
+            <>
+              <dt>My role</dt>
+              <dd>{project.role}</dd>
+            </>
+          )}
+          {project.collaboration && (
+            <>
+              <dt>Collaboration and credits</dt>
+              <dd>{project.collaboration}</dd>
+            </>
+          )}
+          <dt>Category</dt>
+          <dd>{project.category}</dd>
+          <dt>Project date</dt>
+          <dd>
+            <time datetime={project.createdAt}>
+              {new Date(project.createdAt).toLocaleDateString("en-GB", {
+                year: "numeric",
+                month: "long",
+                timeZone: "UTC",
+              })}
+            </time>
+          </dd>
+        </dl>
+        <h3>Technologies</h3>
+        <ul class="case-study__technologies">
+          {project.technologies.map((technology) => (
+            <li>{technology}</li>
+          ))}
+        </ul>
+        <div class="case-study__links">
+          {project.liveUrl && (
+            <a
+              class="btn secondary"
+              href={project.liveUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Visit live site
+            </a>
+          )}
+          {project.repoUrl && (
+            <a
+              class="btn secondary"
+              href={project.repoUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              View source
+            </a>
+          )}
+        </div>
+      </aside>
+    </div>
+
+    {screenshots.length > 0 && (
+      <section aria-labelledby="case-study-screenshots">
+        <h2 id="case-study-screenshots">Project screenshots</h2>
+        {screenshots.map((screenshot) => (
+          <figure class="case-study__image">
+            <Image
+              src={screenshot.source}
+              alt={screenshot.alt}
+              width={Math.min(screenshot.source.width, 1200)}
+              widths={[400, 800, 1200, 1600]}
+              sizes="(min-width: 1200px) 1168px, calc(100vw - 4rem)"
+              format="webp"
+              loading="lazy"
+            />
+            {screenshot.caption && (
+              <figcaption>{screenshot.caption}</figcaption>
+            )}
+          </figure>
+        ))}
+      </section>
+    )}
+
+    <section class="case-study__contact" aria-labelledby="case-study-contact">
+      <h2 id="case-study-contact">Have a similar project in mind?</h2>
+      <p>Get in touch to discuss your website and content management needs.</p>
+      <a class="btn secondary" href="mailto:hello@josh-hudson.co.uk">
+        Let's talk about your project
+      </a>
+    </section>
+  </article>
+</MainLayout>

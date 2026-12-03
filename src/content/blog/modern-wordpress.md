@@ -10,8 +10,6 @@ tags:
   - Post
 ---
 
-# Modern WordPress Hosting
-
 There was a time when launching a WordPress site meant picking the cheapest shared hosting you could find, installing WordPress, and calling it a day. That approach still exists… but it’s starting to show its age.
 
 Modern WordPress hosting has evolved a lot over the past few years. Performance expectations are higher, downtime is less acceptable, and managing sites manually just isn’t a great use of time anymore.
