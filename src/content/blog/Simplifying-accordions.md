@@ -6,7 +6,7 @@ tags:
   - Tutorial
 ---
 
-# Creating interactive accordions with `<details>` and `<summary>` tags.
+## Creating interactive accordions with `<details>` and `<summary>` tags.
 
 The `<details>` and `<summary>` elements are a powerful, native way to create interactive accordion components on the web and don't need a single line of JavaScript to work.
 

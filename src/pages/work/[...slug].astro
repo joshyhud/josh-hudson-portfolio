@@ -1,0 +1,220 @@
+---
+import MainLayout from "../../layouts/MainLayout.astro";
+import SEO from "../../components/SEO.astro";
+import { SITE_TITLE } from "../../consts";
+import { getProjectSlug, projects, type Project } from "../../lib/projects";
+
+export function getStaticPaths() {
+  return projects
+    .filter((project) => project.casestudy)
+    .map((project) => ({
+      params: { slug: getProjectSlug(project) },
+      props: { project },
+    }));
+}
+
+interface Props {
+  project: Project;
+}
+
+const { project } = Astro.props;
+const title = `${project.title} Case Study | ${SITE_TITLE}`;
+const sections = [
+  { id: "problem", title: "The problem", content: project.theProblem },
+  { id: "solution", title: "The solution", content: project.theSolution },
+  { id: "challenges", title: "The challenges", content: project.theChallenges },
+  { id: "results", title: "The results", content: project.theResults },
+];
+---
+
+<MainLayout
+  title={title}
+  description={project.description}
+  image={project.image}
+>
+  <SEO
+    slot="head"
+    type="case-study"
+    title={`${project.title} case study`}
+    description={project.description}
+    image={project.image}
+  />
+  <article class="case-study container">
+    <header class="case-study__header">
+      <a href="/work/">Back to all projects</a>
+      <p class="case-study__eyebrow">Case study</p>
+      <h1>{project.title}</h1>
+      <p class="case-study__intro">{project.description}</p>
+    </header>
+
+    <figure class="case-study__image">
+      <img
+        src={project.image}
+        alt={`${project.title} website`}
+        loading="eager"
+        fetchpriority="high"
+      />
+    </figure>
+
+    <div class="case-study__layout">
+      <div>
+        {sections.map(
+          (section) =>
+            section.content && (
+              <section aria-labelledby={`case-study-${section.id}`}>
+                <h2 id={`case-study-${section.id}`}>{section.title}</h2>
+                {section.content.split(/\n\s*\n/).map((paragraph) => (
+                  <p>{paragraph}</p>
+                ))}
+              </section>
+            ),
+        )}
+      </div>
+
+      <aside class="case-study__details" aria-labelledby="project-details">
+        <h2 id="project-details">Project details</h2>
+        <dl>
+          <dt>Category</dt>
+          <dd>{project.category}</dd>
+          <dt>Project date</dt>
+          <dd>
+            <time datetime={project.createdAt}>
+              {new Date(project.createdAt).toLocaleDateString("en-GB", {
+                year: "numeric",
+                month: "long",
+                timeZone: "UTC",
+              })}
+            </time>
+          </dd>
+        </dl>
+        <h3>Technologies</h3>
+        <ul class="case-study__technologies">
+          {project.technologies.map((technology) => (
+            <li>{technology}</li>
+          ))}
+        </ul>
+        <div class="case-study__links">
+          {project.liveUrl && (
+            <a
+              class="btn secondary"
+              href={project.liveUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Visit live site
+            </a>
+          )}
+          {project.repoUrl && (
+            <a
+              class="btn secondary"
+              href={project.repoUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              View source
+            </a>
+          )}
+        </div>
+      </aside>
+    </div>
+  </article>
+</MainLayout>
+
+<style>
+  .case-study {
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+
+  .case-study__header {
+    max-width: 900px;
+  }
+
+  .case-study__eyebrow {
+    margin: 2rem 0 0.5rem;
+    font-weight: bold;
+  }
+
+  h1 {
+    font-size: clamp(2rem, 5vw, 4rem);
+  }
+
+  .case-study__intro {
+    font-size: 1.125rem;
+    max-width: 65ch;
+  }
+
+  .case-study__image {
+    margin: 2rem 0;
+  }
+
+  .case-study__image img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  .case-study__layout {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(14rem, 1fr);
+    gap: 3rem;
+    align-items: start;
+  }
+
+  section p {
+    max-width: 70ch;
+    white-space: pre-line;
+  }
+
+  .case-study__details {
+    margin-top: 2rem;
+    padding: 1.5rem;
+    background: white;
+    border-radius: 0.5rem;
+  }
+
+  .case-study__details h2 {
+    font-size: 1.5rem;
+  }
+
+  .case-study__details h3 {
+    font-size: 1.125rem;
+  }
+
+  dt {
+    font-weight: bold;
+  }
+
+  dd {
+    margin: 0 0 1rem;
+  }
+
+  .case-study__technologies {
+    margin: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    padding: 0;
+    list-style: none;
+  }
+
+  .case-study__technologies li {
+    padding: 0.25rem 0.75rem;
+    background: #e9ecef;
+    border-radius: 200px;
+    font-size: 0.875rem;
+  }
+
+  .case-study__links {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  @media (max-width: 768px) {
+    .case-study__layout {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0;
+    }
+  }
+</style>

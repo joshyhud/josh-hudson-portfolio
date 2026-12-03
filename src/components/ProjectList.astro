@@ -1,19 +1,5 @@
 ---
-interface Project {
-  id: number;
-  title: string;
-  description: string;
-  image: string;
-  category: string;
-  createdAt: string;
-  featured: boolean;
-  technologies: string[];
-  liveUrl?: string;
-  repoUrl?: string;
-}
-
-import projectsRaw from "../content/data/projects.json";
-const projects = projectsRaw as unknown as Project[];
+import { getProjectSlug, projects } from "../lib/projects";
 
 interface Props {
   showAll?: boolean;
@@ -65,7 +51,11 @@ const categories = showAll
             <img src={project.image} alt={project.title} loading="lazy" />
             <div class="project-overlay">
               <div class="project-links">
-                {project.liveUrl && (
+                {project.casestudy ? (
+                  <a href={`/work/${getProjectSlug(project)}/`} class="btn btn-primary">
+                    View case study
+                  </a>
+                ) : project.liveUrl && (
                   <a href={project.liveUrl} class="btn btn-primary" target="_blank" rel="noopener noreferrer">
                     Live Site
                   </a>

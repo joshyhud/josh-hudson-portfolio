@@ -12,9 +12,10 @@ type Props =
         dateModified?: Date;
     }
     | {
-        type: 'collection';
+        type: 'collection' | 'case-study';
         title: string;
         description: string;
+        image?: string;
     };
 
 const props = Astro.props;
@@ -50,14 +51,19 @@ const schema = {
             author: person,
             publisher: { '@id': person['@id'] },
         }
-        : props.type === 'collection'
+        : props.type === 'collection' || props.type === 'case-study'
             ? {
-                '@type': 'CollectionPage',
-                '@id': `${pageURL}#webpage`,
+                '@type': props.type === 'collection' ? 'CollectionPage' : 'CreativeWork',
+                '@id': `${pageURL}#${props.type === 'collection' ? 'webpage' : 'case-study'}`,
                 url: pageURL,
                 name: props.title,
                 description: props.description,
-                about: person,
+                ...(props.type === 'collection'
+                    ? { about: person }
+                    : {
+                        author: person,
+                        image: props.image ? new URL(props.image, Astro.site).toString() : undefined,
+                    }),
             }
             : person),
 };

@@ -45,6 +45,39 @@ belong in `public/img/`. Keep `src/assets/img/profile.webp` for the
 The work grid lists featured projects first, with newest projects first within
 each group.
 
+## Project case studies
+
+Edit `src/content/data/projects.json` to publish a case study. Set `casestudy`
+to `true` and add `theProblem` and `theSolution`. `theChallenges` and
+`theResults` are optional; omitted sections are not rendered. For example,
+add these fields to an existing project:
+
+```json
+{
+  "casestudy": true,
+  "theProblem": "Describe the client's problem and requirements.",
+  "theSolution": "Explain your contribution and technical decisions.",
+  "theChallenges": "Describe the challenges you addressed.",
+  "theResults": "Describe genuine outcomes without inventing metrics."
+}
+```
+
+The page reuses the project's `title`, `description`, `image`, `technologies`,
+category, date, and external links. Content fields are plain text; separate
+paragraphs with `\n\n`. No HTML or Markdown is required.
+
+Pages use `/work/<project-title>/`, with lowercase, hyphenated titles:
+Essenta Partners becomes `/work/essenta-partners/`. Keep published titles
+stable to avoid changing their URLs. A `false` or omitted `casestudy` flag
+creates no case-study page, card link, or sitemap entry. Project cards show a
+“View case study” button when enabled; otherwise their button opens the live
+site. This applies to both the work grid and the homepage's featured cards.
+The live-site link remains available on each case-study page.
+Incomplete enabled studies and conflicting URL slugs fail the build explicitly.
+
+Run `npx playwright test tests/projects.spec.ts tests/structured-data.spec.ts --project=chromium`
+to validate project data and generated pages.
+
 ## 🧞 Commands
 
 All commands are run from the root of the project, from a terminal:
@@ -74,6 +107,13 @@ fall back to publication dates when no update is recorded.
 
 Run `npx playwright test tests/structured-data.spec.ts --project=chromium`.
 These tests build into a temporary directory and check the rendered JSON-LD.
+
+The blog index has its own title and description. Regular pages use the
+`website` Open Graph type; blog posts use `article` and share their `heroImage`
+in Open Graph and Twitter metadata, falling back to the profile image when
+absent. `BlogPost.astro` renders the article's H1 and header before its content;
+start Markdown sections at `##` rather than repeating the title as another H1.
+The same tests check page metadata and article heading structure.
 
 ## Credit
 

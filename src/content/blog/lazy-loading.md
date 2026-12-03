@@ -6,7 +6,7 @@ tags:
   - Tutorial
 ---
 
-# This is lazy
+## This is lazy
 
 <img src="/images/lazy-cat.gif" loading="lazy" alt="A lazy cat sitting on the sofa sighing" width="300" height="200">
 
