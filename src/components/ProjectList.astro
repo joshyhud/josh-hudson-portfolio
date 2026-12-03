@@ -48,7 +48,7 @@ const categories = showAll
       {displayProjects.map((project) => (
         <div class="project-card" data-category={project.category}>
           <div class="project-image">
-            <img src={project.image} alt={project.title} loading="lazy" />
+            <img src={project.image} alt={project.imageAlt ?? project.title} loading="lazy" />
             <div class="project-overlay">
               <div class="project-links">
                 {project.casestudy ? (

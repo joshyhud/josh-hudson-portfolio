@@ -48,13 +48,14 @@ each group.
 ## Project case studies
 
 Edit `src/content/data/projects.json` to publish a case study. Set `casestudy`
-to `true` and add `theProblem` and `theSolution`. `theChallenges` and
+to `true` and add a permanent `slug`, `theProblem` and `theSolution`. `theChallenges` and
 `theResults` are optional; omitted sections are not rendered. For example,
 add these fields to an existing project:
 
 ```json
 {
   "casestudy": true,
+  "slug": "permanent-project-name",
   "theProblem": "Describe the client's problem and requirements.",
   "theSolution": "Explain your contribution and technical decisions.",
   "theChallenges": "Describe the challenges you addressed.",
@@ -66,17 +67,41 @@ The page reuses the project's `title`, `description`, `image`, `technologies`,
 category, date, and external links. Content fields are plain text; separate
 paragraphs with `\n\n`. No HTML or Markdown is required.
 
-Pages use `/work/<project-title>/`, with lowercase, hyphenated titles:
-Essenta Partners becomes `/work/essenta-partners/`. Keep published titles
-stable to avoid changing their URLs. A `false` or omitted `casestudy` flag
+Pages use `/work/<slug>/`. Slugs must contain lowercase letters, numbers and
+single hyphens between words. Essenta's `essenta-partners` slug keeps its page at
+`/work/essenta-partners/`, even if the title changes. Keep published slugs stable;
+changing an existing slug requires a redirect from the old URL.
+A `false` or omitted `casestudy` flag
 creates no case-study page, card link, or sitemap entry. Project cards show a
 “View case study” button when enabled; otherwise their button opens the live
 site. This applies to both the work grid and the homepage's featured cards.
 The live-site link remains available on each case-study page.
-Incomplete enabled studies and conflicting URL slugs fail the build explicitly.
+Incomplete enabled studies, conflicting published slugs, duplicate project IDs,
+missing local images, and external links using protocols other than HTTP(S)
+fail the build explicitly.
+
+Optional case-study fields:
+
+- `imageAlt`: a meaningful description of the hero image; also used on project cards.
+- `role`: your contribution, displayed under "My role".
+- `collaboration`: plain-text credits for collaborators, added only when confirmed.
+- `screenshots`: an array of objects with `image` and descriptive `alt` text,
+  plus an optional `caption`. For example:
+  `{ "image": "/img/project-editor.webp", "alt": "The page editor with reorderable content modules", "caption": "Flexible content editing" }`.
+  Save genuine screenshots before adding their entries; omit the array if none are available.
+
+Project and screenshot image paths must be root-relative URLs to files in `public/`.
+Use canonical paths without `..`, URL encoding, query strings or fragments.
+Supported formats are `.avif`, `.gif`, `.jpeg`, `.jpg`, `.png` and `.webp`.
+The case-study template imports these originals into Astro's image pipeline to
+generate responsive WebP variants and intrinsic dimensions without duplicate
+source-folder images. Hero images load eagerly; gallery images are lazy-loaded.
+Do not invent metrics, testimonials or credits. Each page ends with an email
+contact link, and card actions remain accessible with a keyboard and on touchscreens.
 
 Run `npx playwright test tests/projects.spec.ts tests/structured-data.spec.ts --project=chromium`
-to validate project data and generated pages.
+to validate project data, generated pages, responsive images, and styled
+keyboard/touch navigation.
 
 ## 🧞 Commands
 

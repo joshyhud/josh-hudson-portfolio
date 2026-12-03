@@ -1,4 +1,6 @@
 import { test, expect } from '@playwright/test';
+import { preview } from 'astro';
+import sharp from 'sharp';
 import { execFileSync } from 'node:child_process';
 import { copyFile, mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
@@ -10,13 +12,18 @@ test.describe.configure({ mode: 'serial' });
 
 let directory: string | undefined;
 let output: string;
+let server: Awaited<ReturnType<typeof preview>> | undefined;
+let baseURL: string;
 
 test.beforeAll(async () => {
   test.setTimeout(120_000);
   directory = await mkdtemp(join(tmpdir(), 'structured-data-'));
   output = join(directory, 'dist');
   const fixture = join(directory, 'article.astro');
+  const caseStudyFixture = join(directory, 'case-study.astro');
   const layout = fileURLToPath(new URL('../src/layouts/BlogPost.astro', import.meta.url));
+  const caseStudy = fileURLToPath(new URL('../src/pages/work/[...slug].astro', import.meta.url));
+  const projectModule = fileURLToPath(new URL('../src/lib/projects.ts', import.meta.url));
   await copyFile(new URL('../public/img/frontlineaids.webp', import.meta.url), join(directory, 'hero.webp'));
   await writeFile(fixture, `---
 import BlogPost from ${JSON.stringify(layout)};
@@ -33,6 +40,24 @@ import heroImage from './hero.webp';
   <p>Article body for the metadata regression test.</p>
 </BlogPost>
 `);
+  await writeFile(caseStudyFixture, `---
+import CaseStudy from ${JSON.stringify(caseStudy)};
+import { projects } from ${JSON.stringify(projectModule)};
+const project = projects.find(project => project.casestudy);
+if (!project) throw new Error('The case-study fixture needs an enabled project.');
+---
+<CaseStudy project={{
+  ...project,
+  role: 'Fixture development role',
+  collaboration: 'Fixture design team',
+  theChallenges: undefined,
+  theResults: undefined,
+  screenshots: [
+    { image: '/img/frontlineaids.webp', alt: 'Fixture CMS screenshot', caption: 'Fixture gallery caption' },
+    { image: project.image, alt: 'Fixture second screenshot' },
+  ],
+}} />
+`);
   const config = {
     outDir: output,
     cacheDir: join(directory, 'astro-cache'),
@@ -46,18 +71,31 @@ import heroImage from './hero.webp';
      config.integrations = [{
        name: 'metadata-test-fixture',
        hooks: {
-         'astro:config:setup': ({ injectRoute }) => injectRoute({
-           pattern: '/__metadata-fixture',
-           entrypoint: ${JSON.stringify(fixture)},
-         }),
+         'astro:config:setup': ({ injectRoute }) => {
+           injectRoute({
+             pattern: '/__metadata-fixture',
+             entrypoint: ${JSON.stringify(fixture)},
+           });
+           injectRoute({
+             pattern: '/__case-study-fixture',
+             entrypoint: ${JSON.stringify(caseStudyFixture)},
+           });
+         },
        },
      }];
      await build(config);
      process.exit(0);`,
   ], { timeout: 120_000, stdio: 'pipe' });
+  server = await preview({
+    ...config,
+    logLevel: 'silent',
+    server: { host: '127.0.0.1', port: 0 },
+  });
+  baseURL = `http://127.0.0.1:${server.port}`;
 });
 
 test.afterAll(async () => {
+  if (server) await server.stop();
   if (directory) await rm(directory, { recursive: true, force: true });
 });
 
@@ -186,19 +224,15 @@ test('only enabled case studies get pages, project links, and sitemap entries', 
   expect(directories).toEqual(enabled.map(getProjectSlug).sort());
 
   const work = await readFile(join(output, 'work/index.html'), 'utf8');
-  const home = await readFile(join(output, 'index.html'), 'utf8');
   const sitemap = await readFile(join(output, 'sitemap-0.xml'), 'utf8');
-  for (const project of projects) {
+  for (const project of enabled) {
     const url = `/work/${getProjectSlug(project)}/`;
-    if (project.casestudy) {
-      expect(work).toContain(`href="${url}"`);
-      expect(sitemap).toContain(`https://josh-hudson.co.uk${url}`);
-    } else {
-      expect(work).not.toContain(`href="${url}"`);
-      expect(home).not.toContain(`href="${url}"`);
-      expect(sitemap).not.toContain(`https://josh-hudson.co.uk${url}`);
-    }
+    expect(work).toContain(`href="${url}"`);
+    expect(sitemap).toContain(`https://josh-hudson.co.uk${url}`);
   }
+  const sitemapStudies = [...sitemap.matchAll(/<loc>https:\/\/josh-hudson\.co\.uk\/work\/([^<]+)<\/loc>/g)]
+    .map(match => match[1].replace(/\/$/, '')).sort();
+  expect(sitemapStudies).toEqual(enabled.map(getProjectSlug).sort());
 });
 
 test('project buttons prefer case studies and otherwise open the live site on both grids', async ({ page }) => {
@@ -242,7 +276,29 @@ test('case-study template uses the project copy, image, and page-specific metada
     expect([...html.matchAll(/<h1\b/g)]).toHaveLength(1);
     await page.setContent(html);
     await expect(page.locator('article h1')).toHaveText(project.title);
-    expect(html).toContain(`src="${project.image}"`);
+    const hero = page.locator('.case-study__image img').first();
+    await expect(hero).toHaveAttribute('alt', project.imageAlt ?? `${project.title} website`);
+    await expect(hero).toHaveAttribute('loading', 'eager');
+    await expect(hero).toHaveAttribute('fetchpriority', 'high');
+    const src = await hero.getAttribute('src');
+    if (!src) throw new Error('Case-study hero must have a source.');
+    expect(src).not.toBe(project.image);
+    const dimensions = await sharp(await readFile(join(output, src))).metadata();
+    await expect(hero).toHaveAttribute('width', String(dimensions.width));
+    await expect(hero).toHaveAttribute('height', String(dimensions.height));
+    const variants = (await hero.getAttribute('srcset'))?.split(',') ?? [];
+    expect(variants.length).toBeGreaterThan(1);
+    for (const variant of variants) {
+      const [path, descriptor] = variant.trim().split(/\s+/);
+      const resized = await sharp(await readFile(join(output, path))).metadata();
+      expect(descriptor).toBe(`${resized.width}w`);
+      expect(resized.format).toBe('webp');
+    }
+    await expect(page.getByRole('link', { name: "Let's talk about your project" }))
+      .toHaveAttribute('href', 'mailto:hello@josh-hudson.co.uk');
+    if (project.role) await expect(page.locator('.case-study__details')).toContainText(project.role);
+    if (!project.collaboration) await expect(page.getByText('Collaboration and credits', { exact: true })).toHaveCount(0);
+    await expect(page.locator('#case-study-screenshots')).toHaveCount(project.screenshots?.length ? 1 : 0);
     for (const [section, content] of [
       ['problem', project.theProblem],
       ['solution', project.theSolution],
@@ -250,8 +306,70 @@ test('case-study template uses the project copy, image, and page-specific metada
       ['results', project.theResults],
     ]) {
       const element = page.locator(`section[aria-labelledby="case-study-${section}"]`);
-      if (content) await expect(element).toContainText(content);
+      if (content) await expect(element.locator('p')).toHaveText(content.split(/\n\s*\n/));
       else await expect(element).toHaveCount(0);
     }
+  }
+});
+
+test('optional credits and screenshot captions render while absent text sections are omitted', async ({ page }) => {
+  await page.route('**/*', route => route.abort());
+  await page.setContent(await readFile(join(output, '__case-study-fixture/index.html'), 'utf8'));
+  await expect(page.locator('.case-study__details')).toContainText('Fixture development role');
+  await expect(page.locator('.case-study__details')).toContainText('Fixture design team');
+  await expect(page.locator('#case-study-challenges, #case-study-results')).toHaveCount(0);
+  const gallery = page.locator('section[aria-labelledby="case-study-screenshots"]');
+  await expect(gallery.locator('img')).toHaveCount(2);
+  await expect(gallery.getByAltText('Fixture CMS screenshot')).toHaveAttribute('loading', 'lazy');
+  await expect(gallery.getByAltText('Fixture second screenshot')).toHaveAttribute('srcset', /400w/);
+  await expect(gallery.locator('figcaption')).toHaveCount(1);
+  await expect(gallery.locator('figcaption')).toHaveText('Fixture gallery caption');
+});
+
+test('styled project actions are revealed by keyboard focus and navigate to the case study', async ({ page }) => {
+  await page.route(url => url.origin !== baseURL, route => route.abort());
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto(`${baseURL}/work/`);
+  const card = page.locator('.project-card').first();
+  const button = card.getByRole('link', { name: 'View case study' });
+  await page.mouse.move(0, 0);
+  await expect(card.locator('.project-overlay')).toHaveCSS('opacity', '0');
+  await page.locator('#category-filter').focus();
+  await page.keyboard.press('Tab');
+  await expect(button).toBeFocused();
+  await expect(card.locator('.project-overlay')).toHaveCSS('opacity', '1');
+  const href = await button.getAttribute('href');
+  if (!href) throw new Error('The case-study button must have a URL.');
+  await page.keyboard.press('Enter');
+  await expect(page).toHaveURL(`${baseURL}${href}`);
+  await expect(page.locator('article h1')).toBeVisible();
+});
+
+test('touch project actions stay visible and case studies load responsive images without overflow', async ({ browser }) => {
+  const context = await browser.newContext({
+    viewport: { width: 390, height: 844 },
+    isMobile: true,
+    hasTouch: true,
+    deviceScaleFactor: 1,
+  });
+  try {
+    await context.route(url => url.origin !== baseURL, route => route.abort());
+    const page = await context.newPage();
+    await page.goto(`${baseURL}/work/`);
+    const card = page.locator('.project-card').first();
+    await expect(card.locator('.project-overlay')).toHaveCSS('opacity', '1');
+    await card.getByRole('link', { name: 'View case study' }).tap();
+    await expect(page.locator('article h1')).toBeVisible();
+    const hero = page.locator('.case-study__image img').first();
+    await expect(hero).toHaveJSProperty('complete', true);
+    const currentSrc = await hero.evaluate((image: HTMLImageElement) => image.currentSrc);
+    const response = await page.request.get(currentSrc);
+    expect(response.ok()).toBe(true);
+    const dimensions = await sharp(await response.body()).metadata();
+    expect(dimensions.width).toBeGreaterThan(0);
+    expect(dimensions.width).toBeLessThanOrEqual(800);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+  } finally {
+    await context.close();
   }
 });
