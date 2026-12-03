@@ -39,6 +39,11 @@ There's nothing special about `src/components/`, but that's where we like to put
 The `src/content/` directory contains "collections" of related Markdown and MDX documents. Use `getCollection()` to retrieve posts from `src/content/blog/`, and type-check your frontmatter using an optional schema. See [Astro's Content Collections docs](https://docs.astro.build/en/guides/content-collections/) to learn more.
 
 Any static assets, like images, can be placed in the `public/` directory.
+Project images referenced as `/img/...` in `src/content/data/projects.json`
+belong in `public/img/`. Keep `src/assets/img/profile.webp` for the
+`BaseHead.astro` import; other project images do not need source-folder copies.
+The work grid lists featured projects first, with newest projects first within
+each group.
 
 ## 🧞 Commands
 
@@ -56,6 +61,19 @@ All commands are run from the root of the project, from a terminal:
 ## 👀 Want to learn more?
 
 Check out [our documentation](https://docs.astro.build) or jump into our [Discord server](https://astro.build/chat).
+
+## Structured data
+
+`src/components/SEO.astro` owns the shared Person identity, using the site's
+`#person` identifier and the real social profiles linked in the footer.
+Keep those profiles consistent when updating either component.
+Pages render JSON-LD through `MainLayout.astro`'s `head` slot: Person on the
+homepage and about page, CollectionPage for work, and BlogPosting for articles.
+Articles reference the same person as author and publisher; modification dates
+fall back to publication dates when no update is recorded.
+
+Run `npx playwright test tests/structured-data.spec.ts --project=chromium`.
+These tests build into a temporary directory and check the rendered JSON-LD.
 
 ## Credit
 

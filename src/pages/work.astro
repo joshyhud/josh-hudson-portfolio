@@ -9,10 +9,10 @@ const description = "Explore a selection of Josh Hudson's recent web development
 
 <MainLayout title={title} description={description}>
       <SEO 
-        type="person"
-        title="Josh Hudson – Web Development Portfolio"
-        description="Explore a selection of Josh Hudson's recent web development projects—ranging from custom WordPress themes to dynamic Shopify storefronts and fully bespoke builds. Designed with performance, accessibility, and creativity in mind."
-        image="https://josh-hudson.co.uk/img/profile.webp"
+        slot="head"
+        type="collection"
+        title={title}
+        description={description}
     />
   <ProjectList showAll />
 </MainLayout>

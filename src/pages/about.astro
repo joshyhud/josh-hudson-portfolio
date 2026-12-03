@@ -7,12 +7,7 @@ const description = "Get to know Josh Hudson, a UK-based full-stack developer wi
 ---
 
 <MainLayout title={title} description={description}>
-      <SEO 
-        type="person"
-        title="About Josh Hudson"
-        description="Web developer focused on performance and user experience"
-        image="https://josh-hudson.co.uk/img/profile.webp"
-    />
+  <SEO slot="head" type="person" />
   <section class="about-section">
     <div class="container grid">
       <div class="about-content">
