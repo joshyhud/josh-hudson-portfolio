@@ -1,45 +1,72 @@
 ---
-export interface Props {
-    type: 'article' | 'person' | 'organization';
-    title: string;
-    description: string;
-    image?: string;
-    datePublished?: Date;
-    dateModified?: Date;
-    author?: {
-        name: string;
-        url?: string;
-    };
-}
+import { SITE_DESCRIPTION, SITE_TITLE } from '../consts';
 
-const { type, title, description, image, datePublished, dateModified, author } = Astro.props;
-
-let schema: any;
-
-if (type === 'article') {
-    schema = {
-        '@context': 'https://schema.org',
-        '@type': 'BlogPosting',
-        headline: title,
-        description: description,
-        image: image,
-        datePublished: datePublished?.toISOString(),
-        dateModified: dateModified?.toISOString(),
-        author: author || {
-            '@type': 'Person',
-            name: 'Josh Hudson',
-        },
+type Props =
+    | { type: 'person' }
+    | {
+        type: 'article';
+        title: string;
+        description: string;
+        image?: string;
+        datePublished: Date;
+        dateModified?: Date;
+    }
+    | {
+        type: 'collection' | 'case-study';
+        title: string;
+        description: string;
+        image?: string;
     };
-} else if (type === 'person') {
-    schema = {
-        '@context': 'https://schema.org',
-        '@type': 'Person',
-        name: title,
-        description: description,
-        image: image,
-        url: Astro.site,
-    };
-}
+
+const props = Astro.props;
+const pageURL = new URL(Astro.url.pathname, Astro.site).toString();
+const person = {
+    '@type': 'Person',
+    '@id': new URL('#person', Astro.site).toString(),
+    name: SITE_TITLE,
+    url: new URL('/', Astro.site).toString(),
+    jobTitle: 'Web Developer',
+    description: SITE_DESCRIPTION,
+    image: new URL('/img/profile.webp', Astro.site).toString(),
+    sameAs: [
+        'https://github.com/joshyhud',
+        'https://bsky.app/profile/joshhudsondev.bsky.social',
+        'https://linkedin.com/in/josh-hudson-972652143',
+    ],
+};
+
+const schema = {
+    '@context': 'https://schema.org',
+    ...(props.type === 'article'
+        ? {
+            '@type': 'BlogPosting',
+            '@id': `${pageURL}#article`,
+            url: pageURL,
+            mainEntityOfPage: { '@type': 'WebPage', '@id': pageURL },
+            headline: props.title,
+            description: props.description,
+            image: props.image ? new URL(props.image, Astro.site).toString() : undefined,
+            datePublished: props.datePublished.toISOString(),
+            dateModified: (props.dateModified ?? props.datePublished).toISOString(),
+            author: person,
+            publisher: { '@id': person['@id'] },
+        }
+        : props.type === 'collection' || props.type === 'case-study'
+            ? {
+                '@type': props.type === 'collection' ? 'CollectionPage' : 'CreativeWork',
+                '@id': `${pageURL}#${props.type === 'collection' ? 'webpage' : 'case-study'}`,
+                url: pageURL,
+                name: props.title,
+                description: props.description,
+                ...(props.type === 'collection'
+                    ? { about: person }
+                    : {
+                        author: person,
+                        image: props.image ? new URL(props.image, Astro.site).toString() : undefined,
+                    }),
+            }
+            : person),
+};
 ---
 
-<script type="application/ld+json" set:html={JSON.stringify(schema)} />
+<script type="application/ld+json" set:html={JSON.stringify(schema).replace(/</g, '\\u003c')} />

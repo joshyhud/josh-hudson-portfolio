@@ -3,8 +3,11 @@ import { Image } from 'astro:assets';
 import { getCollection } from 'astro:content';
 import FormattedDate from '../../components/FormattedDate.astro';
 import MainLayout from '../../layouts/MainLayout.astro';
-import { SITE_DESCRIPTION, SITE_TITLE } from '../../consts';
+import { SITE_TITLE } from '../../consts';
 import { isPublishable } from '../../lib/content-policy';
+
+const title = `Web Development Blog | ${SITE_TITLE}`;
+const description = 'Web development tutorials, practical tips, and personal notes from Josh Hudson, a developer based in Worthing and Brighton.';
 
 const posts = (await getCollection('blog', isPublishable)).sort(
 	(a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf(),
@@ -17,7 +20,7 @@ const allTags = [
 ].sort((a, b) => a.localeCompare(b));
 ---
 
-<MainLayout title={SITE_TITLE} description={SITE_DESCRIPTION}>
+<MainLayout title={title} description={description}>
 	<section class="blog-grid">
 		<div class="container">
 			<div class="section-header">

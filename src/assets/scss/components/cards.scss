@@ -49,14 +49,15 @@
   flex-direction: column;
   grid-column: span 4;
 
-  &:hover {
+  &:hover,
+  &:focus-within {
     .project-image img {
       transform: scale(1.05);
       transition: transform 0.5s ease-in-out;
     }
 
     .project-overlay {
-      opacity: 075;
+      opacity: 1;
     }
   }
 
@@ -89,6 +90,8 @@
 
   .project-links {
     display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
     gap: 1rem;
   }
 
@@ -101,6 +104,11 @@
 
     &:hover {
       transform: scale(1.05);
+    }
+
+    &:focus-visible {
+      outline: 3px solid white;
+      outline-offset: 3px;
     }
 
     &.btn-primary {
@@ -181,6 +189,15 @@
         cursor: default;
       }
     }
+  }
+}
+
+@media (hover: none) {
+  .project-card .project-overlay {
+    opacity: 1;
+    align-items: flex-end;
+    padding: 1rem;
+    background: linear-gradient(transparent, rgba(0, 0, 0, 0.8));
   }
 }
 

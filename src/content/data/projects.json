@@ -25,7 +25,7 @@
     "image": "/img/frontlineaids.webp",
     "technologies": ["PHP", "WordPress", "SCSS", "Three.js", "Rebrand"],
     "liveUrl": "https://frontlineaids.org/",
-    "featured": true,
+    "featured": false,
     "createdAt": "2022-11-22",
     "category": "Web development"
   },
@@ -36,6 +36,7 @@
     "image": "/img/wearetilt.webp",
     "technologies": ["WordPress", "PHP", "SCSS", "JavaScript"],
     "liveUrl": "https://wearetilt.com",
+    "casestudy": false,
     "featured": true,
     "createdAt": "2020-12-08",
     "category": "Web development"
@@ -47,6 +48,7 @@
     "image": "/img/travelbound.webp",
     "technologies": ["WordPress", "PHP", "jQuery", "SCSS"],
     "liveUrl": "https://www.travelbound.co.uk/",
+    "casestudy": false,
     "featured": false,
     "createdAt": "2019-02-20",
     "category": "Web development"
@@ -58,6 +60,7 @@
     "image": "/img/wcv.webp",
     "technologies": ["WordPress", "TypeScript", "Booking Platform"],
     "liveUrl": "https://wcv.com/",
+    "casestudy": false,
     "featured": false,
     "createdAt": "2022-03-31",
     "category": "Web development & booking"
@@ -69,6 +72,7 @@
     "image": "/img/seaonglass.webp",
     "technologies": ["WordPress", "PHP", "JavaScript", "SCSS", "E-commerce"],
     "liveUrl": "https://sea-on-glass.co.uk/",
+    "casestudy": false,
     "featured": false,
     "createdAt": "2023-05-20",
     "category": "E-commerce & Web development"
@@ -78,6 +82,7 @@
     "title": "Wrong Side of the Road",
     "description": "An interactive e-learning platform focused on drink driving awareness. Utilizes Laravel CMS and online video to create immersive, narrative-driven learning experiences for users.",
     "image": "/img/wrongside.webp",
+    "casestudy": false,
     "technologies": [
       "Laravel",
       "Online Video",
@@ -96,6 +101,7 @@
     "image": "/img/principle.webp",
     "technologies": ["WordPress", "PHP", "SCSS", "DNS Management"],
     "liveUrl": "https://principleconsulting.org.uk/",
+    "casestudy": false,
     "featured": false,
     "createdAt": "2022-10-18",
     "category": "Web maintenance"
@@ -107,6 +113,7 @@
     "image": "/img/ljwg.webp",
     "technologies": ["WordPress", "PHP", "SCSS"],
     "liveUrl": "https://ljwg.org.uk/",
+    "casestudy": false,
     "featured": false,
     "createdAt": "2019-11-05",
     "category": "Web maintenance"
@@ -125,6 +132,7 @@
       "E-commerce"
     ],
     "liveUrl": "http://roffeypark.co.uk/",
+          "casestudy": false,
     "featured": false,
     "createdAt": "2021-06-16",
     "category": "Web development"
@@ -136,7 +144,8 @@
     "image": "/img/designisdiff.webp",
     "technologies": ["WordPress", "JavaScript", "SCSS", "Online Video"],
     "liveUrl": "https://wearetilt.com/design-is-the-difference/",
-    "featured": true,
+          "casestudy": false,
+    "featured": false,
     "createdAt": "2024-03-15",
     "category": "Web development & Interactive"
   },
@@ -147,6 +156,7 @@
     "image": "/img/v4woodflooring.webp",
     "technologies": ["WordPress", "PHP", "SCSS", "E-commerce"],
     "liveUrl": "https://www.v4.co.uk/",
+          "casestudy": false,
     "featured": false,
     "createdAt": "2024-05-10",
     "category": "E-commerce & Web development"
@@ -158,6 +168,7 @@
     "image": "/img/groovyfood.webp",
     "technologies": ["WordPress", "PHP", "SCSS", "E-commerce"],
     "liveUrl": "https://groovyfood.co.uk/",
+          "casestudy": false,
     "featured": false,
     "createdAt": "2025-01-20",
     "category": "E-commerce & Web development"
@@ -169,6 +180,7 @@
     "image": "/img/camperking.webp",
     "technologies": ["WordPress", "PHP", "SCSS", "JavaScript"],
     "liveUrl": "https://www.camperking.co.uk/",
+          "casestudy": false,
     "featured": false,
     "createdAt": "2025-06-28",
     "category": "Web development"
@@ -180,6 +192,7 @@
     "image": "/img/cheer.webp",
     "technologies": ["WordPress", "PHP", "SCSS", "JavaScript"],
     "liveUrl": "https://www.cheeratwork.com/",
+          "casestudy": false,
     "featured": true,
     "createdAt": "2025-08-25",
     "category": "Web development"
@@ -191,6 +204,7 @@
     "image": "/img/bamboonine.webp",
     "technologies": ["WordPress", "PHP", "SCSS", "JavaScript"],
     "liveUrl": "https://www.bamboonine.co.uk/",
+          "casestudy": false,
     "featured": false,
     "createdAt": "2025-08-20",
     "category": "Web development"
@@ -202,8 +216,29 @@
     "image": "/img/naturalpaving.webp",
     "technologies": ["WordPress", "PHP", "SCSS", "JavaScript", "E-commerce"],
     "liveUrl": "https://www.naturalpavingstore.co.uk/",
-    "featured": true,
+        "casestudy": false,
+    "featured": false,
     "createdAt": "2026-03-01",
     "category": "E-commerce & Web development"
+  },
+    {
+    "id": 20,
+    "title": "Essenta Partners",
+    "description": "A WordPress website for Essenta Partners, combining a refreshed recruitment-focused design with flexible content modules and simpler editing.",
+    "image": "/img/essenta.webp",
+    "imageAlt": "Essenta Partners recruitment website",
+    "technologies": ["WordPress", "PHP", "SCSS", "JavaScript"],
+    "liveUrl": "https://essentapartners.com/",
+    "casestudy": true,
+    "slug": "essenta-partners",
+    "role": "WordPress development and CMS implementation",
+    "featured": true,
+    "createdAt": "2026-10-20",
+    "category": "Web development",  
+    "theProblem": "Essenta Partners’ previous website felt dated and no longer reflected its recruitment services or the talent it represented. The business needed a refreshed visual identity and a clean, modern website that communicated its offering clearly.\n\nContent management also needed to be simpler. Editors needed to update and expand pages without having to manage layouts or risk breaking the design.",
+    "theSolution": "I developed a WordPress build centred on a library of reusable, flexible content modules. Clear fields and editing instructions let the client focus on content, while the templates maintained a consistent design.\n\nEditors could reorder modules and choose predefined layout variations, including left- or right-aligned media and text, text with links, and accordion content. This provided flexibility without requiring editors to build layouts from scratch.\n\nThe build used PHP, compiled Sass and minimal JavaScript. I also integrated an interactive Google Maps feature showing office locations and countries where placements had been made. Written documentation and a training session supported the handover to the client’s editing team.",
+    "theChallenges": "The main technical challenge was maintaining performance across image-heavy pages, particularly those showcasing Essenta’s teams. I converted supplied imagery to WebP and implemented lazy loading so images further down the page did not all load during the initial page load.\n\nAnother important consideration was balancing editorial flexibility with design consistency. Reusable modules with controlled layout options allowed editors to adapt pages while keeping them aligned with the approved design.",  
+    "theResults": "Client feedback has been overwhelmingly positive, and the editing team was able to start using the website from day one. The modular CMS, documentation and training supported a straightforward handover and ongoing content management.\n\nGravity Forms, combined with Cloudflare Turnstile, reduced automated spam submissions, helping genuine enquiries reach the business with less noise. Image optimisation and lazy loading also supported faster loading on mobile and desktop."
+
   }
 ]

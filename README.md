@@ -39,6 +39,69 @@ There's nothing special about `src/components/`, but that's where we like to put
 The `src/content/` directory contains "collections" of related Markdown and MDX documents. Use `getCollection()` to retrieve posts from `src/content/blog/`, and type-check your frontmatter using an optional schema. See [Astro's Content Collections docs](https://docs.astro.build/en/guides/content-collections/) to learn more.
 
 Any static assets, like images, can be placed in the `public/` directory.
+Project images referenced as `/img/...` in `src/content/data/projects.json`
+belong in `public/img/`. Keep `src/assets/img/profile.webp` for the
+`BaseHead.astro` import; other project images do not need source-folder copies.
+The work grid lists featured projects first, with newest projects first within
+each group.
+
+## Project case studies
+
+Edit `src/content/data/projects.json` to publish a case study. Set `casestudy`
+to `true` and add a permanent `slug`, `theProblem` and `theSolution`. `theChallenges` and
+`theResults` are optional; omitted sections are not rendered. For example,
+add these fields to an existing project:
+
+```json
+{
+  "casestudy": true,
+  "slug": "permanent-project-name",
+  "theProblem": "Describe the client's problem and requirements.",
+  "theSolution": "Explain your contribution and technical decisions.",
+  "theChallenges": "Describe the challenges you addressed.",
+  "theResults": "Describe genuine outcomes without inventing metrics."
+}
+```
+
+The page reuses the project's `title`, `description`, `image`, `technologies`,
+category, date, and external links. Content fields are plain text; separate
+paragraphs with `\n\n`. No HTML or Markdown is required.
+
+Pages use `/work/<slug>/`. Slugs must contain lowercase letters, numbers and
+single hyphens between words. Essenta's `essenta-partners` slug keeps its page at
+`/work/essenta-partners/`, even if the title changes. Keep published slugs stable;
+changing an existing slug requires a redirect from the old URL.
+A `false` or omitted `casestudy` flag
+creates no case-study page, card link, or sitemap entry. Project cards show a
+“View case study” button when enabled; otherwise their button opens the live
+site. This applies to both the work grid and the homepage's featured cards.
+The live-site link remains available on each case-study page.
+Incomplete enabled studies, conflicting published slugs, duplicate project IDs,
+missing local images, and external links using protocols other than HTTP(S)
+fail the build explicitly.
+
+Optional case-study fields:
+
+- `imageAlt`: a meaningful description of the hero image; also used on project cards.
+- `role`: your contribution, displayed under "My role".
+- `collaboration`: plain-text credits for collaborators, added only when confirmed.
+- `screenshots`: an array of objects with `image` and descriptive `alt` text,
+  plus an optional `caption`. For example:
+  `{ "image": "/img/project-editor.webp", "alt": "The page editor with reorderable content modules", "caption": "Flexible content editing" }`.
+  Save genuine screenshots before adding their entries; omit the array if none are available.
+
+Project and screenshot image paths must be root-relative URLs to files in `public/`.
+Use canonical paths without `..`, URL encoding, query strings or fragments.
+Supported formats are `.avif`, `.gif`, `.jpeg`, `.jpg`, `.png` and `.webp`.
+The case-study template imports these originals into Astro's image pipeline to
+generate responsive WebP variants and intrinsic dimensions without duplicate
+source-folder images. Hero images load eagerly; gallery images are lazy-loaded.
+Do not invent metrics, testimonials or credits. Each page ends with an email
+contact link, and card actions remain accessible with a keyboard and on touchscreens.
+
+Run `npx playwright test tests/projects.spec.ts tests/structured-data.spec.ts --project=chromium`
+to validate project data, generated pages, responsive images, and styled
+keyboard/touch navigation.
 
 ## 🧞 Commands
 
@@ -66,6 +129,26 @@ The tests cover network loads, fully cached loads (zero transferred bytes),
 unavailable timing data, and click-outside dismissal. Cached loads can display
 `0.00 g` because the estimate measures transferred bytes, not the energy used to
 render the page.
+
+## Structured data
+
+`src/components/SEO.astro` owns the shared Person identity, using the site's
+`#person` identifier and the real social profiles linked in the footer.
+Keep those profiles consistent when updating either component.
+Pages render JSON-LD through `MainLayout.astro`'s `head` slot: Person on the
+homepage and about page, CollectionPage for work, and BlogPosting for articles.
+Articles reference the same person as author and publisher; modification dates
+fall back to publication dates when no update is recorded.
+
+Run `npx playwright test tests/structured-data.spec.ts --project=chromium`.
+These tests build into a temporary directory and check the rendered JSON-LD.
+
+The blog index has its own title and description. Regular pages use the
+`website` Open Graph type; blog posts use `article` and share their `heroImage`
+in Open Graph and Twitter metadata, falling back to the profile image when
+absent. `BlogPost.astro` renders the article's H1 and header before its content;
+start Markdown sections at `##` rather than repeating the title as another H1.
+The same tests check page metadata and article heading structure.
 
 ## Credit
 
